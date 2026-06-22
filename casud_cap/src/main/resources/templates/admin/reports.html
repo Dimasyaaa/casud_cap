@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёты</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Отчёты и статистика</h1>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="reports-grid">
+        <div class="report-card">
+            <h2>Общая статистика</h2>
+            <div class="report-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Пользователей:</span>
+                    <span class="stat-value" th:text="${totalUsers}">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Документов:</span>
+                    <span class="stat-value" th:text="${totalDocuments}">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Поручений всего:</span>
+                    <span class="stat-value" th:text="${totalTasks}">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Выполнено поручений:</span>
+                    <span class="stat-value" th:text="${completedTasks}">0</span>
+                </div>
+            </div>
+            <a href="/api/admin/reports/stats" target="_blank" class="btn-small">JSON статистика</a>
+        </div>
+
+        <div class="report-card">
+            <h2>Статистика по документам</h2>
+            <table class="compact-table">
+                <thead>
+                <tr>
+                    <th>Документ</th>
+                    <th>Назначений</th>
+                    <th>Подписано</th>
+                    <th>Детали</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="doc : ${documents}">
+                    <td th:text="${doc.title}">Документ</td>
+                    <td th:text="${assignmentCounts.get(doc.id)}">0</td>
+                    <td>
+                        <span th:text="${confirmationCounts.get(doc.id)}">0</span>
+                        <span th:if="${assignmentCounts.get(doc.id) > 0}"
+                              th:text="'/' + ${assignmentCounts.get(doc.id)}"
+                              class="text-muted"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{'/admin/reports/document/' + ${doc.id}}" class="btn-small">Подробнее</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="report-card">
+            <h2>Статистика по поручениям</h2>
+            <table class="compact-table">
+                <thead>
+                <tr>
+                    <th>Статус</th>
+                    <th>Количество</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>Новые</td>
+                    <td th:text="${newTasks}">0</td>
+                </tr>
+                <tr>
+                    <td>В работе</td>
+                    <td th:text="${inProgressTasks}">0</td>
+                </tr>
+                <tr>
+                    <td>Выполнено</td>
+                    <td th:text="${completedTasks}">0</td>
+                </tr>
+                <tr>
+                    <td>Отменено</td>
+                    <td th:text="${canceledTasks}">0</td>
+                </tr>
+                </tbody>
+            </table>
+            <a href="/admin/tasks" class="btn-small" style="margin-top: 10px;">Все поручения</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Документы</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Документы</h1>
+        <a href="/web/documents/upload" class="btn btn-primary">Загрузить документ</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div class="documents-grid">
+        <div class="document-card" th:each="doc : ${documents}">
+            <div class="document-icon">
+                <span th:if="${doc.fileName.endsWith('.pdf')}">PDF</span>
+                <span th:if="${doc.fileName.endsWith('.docx') or doc.fileName.endsWith('.doc')}">Word</span>
+                <span th:if="${doc.fileName.endsWith('.xlsx') or doc.fileName.endsWith('.xls')}">Excel</span>
+                <span th:if="${doc.fileName.endsWith('.txt')}">TXT</span>
+                <span th:if="${!doc.fileName.endsWith('.pdf') and !doc.fileName.endsWith('.docx') and !doc.fileName.endsWith('.doc') and !doc.fileName.endsWith('.xlsx') and !doc.fileName.endsWith('.xls') and !doc.fileName.endsWith('.txt')}">Folder</span>
+            </div>
+            <div class="document-info">
+                <h3 th:text="${doc.title}">Название документа</h3>
+                <p class="document-description" th:text="${doc.description}">Описание документа</p>
+                <div class="document-meta">
+                    <span class="document-date" th:text="${#temporals.format(doc.uploadedAt, 'dd.MM.yyyy')}">01.01.2026</span>
+                    <span class="document-uploader" th:text="${doc.uploadedBy != null ? doc.uploadedBy.fullName : 'Неизвестно'}">Иванов</span>
+                </div>
+            </div>
+            <div class="document-actions">
+                <a th:href="@{'/api/admin/files/download/' + ${doc.fileName}}" target="_blank" class="btn-download">Скачать</a>
+                <a th:href="@{'/admin/documents/edit/' + ${doc.id}}" class="btn-edit">Ред.</a>
+                <button type="button"
+                        th:attr="data-id=${doc.id}, data-title=${doc.title}"
+                        onclick="deleteDocument(this)"
+                        class="btn-delete-small">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/js/documents.js"></script>
+</body>
+</html>

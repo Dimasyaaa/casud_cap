@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Документы на подпись</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/user/dashboard" th:class="${currentPage == 'dashboard' ? 'active' : ''}">Главная</a>
+        <a href="/user/pending" th:class="${currentPage == 'pending' ? 'active' : ''}">Документы</a>
+        <a href="/user/history" th:class="${currentPage == 'history' ? 'active' : ''}">История</a>
+        <a href="/user/tasks" th:class="${currentPage == 'tasks' ? 'active' : ''}">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Документы на подпись</h1>
+
+    <div th:if="${#lists.isEmpty(assignments)}" class="info-message">
+        <p>Нет документов, ожидающих подписи.</p>
+        <a href="/user/history" class="btn">Посмотреть историю</a>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(assignments)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Описание</th>
+                <th>Файл</th>
+                <th>Назначен</th>
+                <th>Назначил</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${assignments}">
+                <td th:text="${assignment.document.title}">Название</td>
+                <td th:text="${assignment.document.description}">Описание</td>
+                <td>
+                    <a th:href="@{'/api/admin/files/download/' + ${assignment.document.fileName}}"
+                       target="_blank">Скачать</a>
+                </td>
+                <td th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${assignment.assignedBy != null ? assignment.assignedBy.fullName : 'Система'}">Админ</td>
+                <td>
+                    <a th:href="@{'/user/acknowledge/' + ${assignment.id}}" class="btn-small">Подписать</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

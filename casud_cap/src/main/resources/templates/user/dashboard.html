@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/user/dashboard" th:class="${currentPage == 'dashboard' ? 'active' : ''}">Главная</a>
+        <a href="/user/pending" th:class="${currentPage == 'pending' ? 'active' : ''}">Документы</a>
+        <a href="/user/history" th:class="${currentPage == 'history' ? 'active' : ''}">История</a>
+        <a href="/user/tasks" th:class="${currentPage == 'tasks' ? 'active' : ''}">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Личный кабинет</h1>
+
+    <div class="help-section">
+        <h2>Как пользоваться системой</h2>
+
+        <div class="help-cards">
+            <div class="help-card">
+                <h3>Работа с документами</h3>
+                <ul>
+                    <li>Просмотр назначенных вам документов в разделе «Документы»</li>
+                    <li>Подписание документов кнопкой «Подписать»</li>
+                    <li>Отслеживание статуса подписания в истории</li>
+                </ul>
+                <a href="/user/pending" class="btn-small">Перейти к документам</a>
+            </div>
+
+            <div class="help-card">
+                <h3>Управление поручениями</h3>
+                <ul>
+                    <li>Просмотр всех назначенных поручений в разделе «Поручения»</li>
+                    <li>Обновление статуса поручения при выполнении</li>
+                    <li>Добавление комментариев к выполнению</li>
+                </ul>
+                <a href="/user/tasks" class="btn-small">Перейти к поручениям</a>
+            </div>
+
+            <div class="help-card">
+                <h3>История действий</h3>
+                <ul>
+                    <li>Просмотр истории подписанных документов</li>
+                    <li>Проверка выполненных поручений</li>
+                </ul>
+                <a href="/user/history" class="btn-small">Перейти к истории</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Документы на подпись</h3>
+            <p class="stat-number" th:text="${pendingCount}">0</p>
+            <a th:if="${pendingCount > 0}" href="/user/pending" class="btn-small">Перейти</a>
+            <span th:if="${pendingCount == 0}" class="text-muted">Нет документов</span>
+        </div>
+        <div class="stat-card">
+            <h3>Мои поручения</h3>
+            <p class="stat-number" th:text="${assignedTasksCount}">0</p>
+            <p class="stat-desc">
+                Выполнено: <span th:text="${completedTasksCount}">0</span> |
+                В работе: <span th:text="${inProgressTasksCount}">0</span>
+            </p>
+            <a href="/user/tasks" class="btn-small">Все поручения</a>
+        </div>
+        <div class="stat-card">
+            <h3>Я поручил(а)</h3>
+            <p class="stat-number" th:text="${createdTasksCount}">0</p>
+            <a href="/user/tasks" class="btn-small">Посмотреть</a>
+        </div>
+    </div>
+
+    <div class="recent-section" th:if="${not #lists.isEmpty(pendingAssignments)}">
+        <h2>Последние назначенные документы</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Описание</th>
+                <th>Назначен</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${pendingAssignments}" th:if="${assignmentStat.index < 3}">
+                <td th:text="${assignment.document.title}">Документ</td>
+                <td th:text="${assignment.document.description}">Описание</td>
+                <td th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td>
+                    <a th:href="@{'/user/acknowledge/' + ${assignment.id}}" class="btn-small">Подписать</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="recent-section" th:if="${not #lists.isEmpty(recentTasks)}">
+        <h2>Последние поручения</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>Название</th>
+                <th>От кого</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="task : ${recentTasks}" th:if="${taskStat.index < 3}">
+                <td th:text="${task.title}">Поручение</td>
+                <td th:text="${task.creator.fullName}">Иванов</td>
+                <td>
+            <span th:switch="${task.status.name()}" class="badge">
+                        <span th:case="'NEW'" class="badge-warning">Новое</span>
+                        <span th:case="'IN_PROGRESS'" class="badge-info">В работе</span>
+                        <span th:case="'COMPLETED'" class="badge-success">Выполнено</span>
+                        <span th:case="*" class="badge-secondary">Отменено</span>
+            </span>
+                </td>
+                <td>
+                    <a th:href="@{'/user/tasks/' + ${task.id}}" class="btn-small">Просмотр</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

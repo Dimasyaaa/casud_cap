@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новое назначение</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/assignments.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Новое назначение документа</h1>
+
+    <form method="post" action="/api/admin/assignments" class="card" id="assignmentForm">
+        <div class="form-group">
+            <label>Пользователь:</label>
+            <select name="userId" required>
+                <option value="">-- Выберите пользователя --</option>
+                <option th:each="user : ${users}"
+                        th:if="${user.role.name() == 'ROLE_USER'}"
+                        th:value="${user.id}"
+                        th:text="${user.fullName + ' (' + user.username + ')'}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Документ:</label>
+            <select name="documentId" required>
+                <option value="">-- Выберите документ --</option>
+                <option th:each="doc : ${documents}"
+                        th:value="${doc.id}"
+                        th:text="${doc.title}">
+                </option>
+            </select>
+        </div>
+
+        <div class="alert alert-info">
+            <p>После назначения документ появится в личном кабинете пользователя.</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Назначить документ</button>
+            <a href="/admin/assignments" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

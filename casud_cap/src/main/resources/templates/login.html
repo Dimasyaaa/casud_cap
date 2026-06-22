@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход в систему</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="login-body">
+<div class="login-container">
+    <h1>Система ознакомления<br>с документами</h1>
+
+    <div th:if="${param.error}" class="error-message">
+        Неверный логин или пароль
+    </div>
+
+    <div th:if="${param.logout}" class="info-message">
+        Вы успешно вышли из системы
+    </div>
+
+    <form class="login-form" method="post" th:action="@{/login}">
+        <div class="form-group">
+            <label>Логин:</label>
+            <input type="text" name="username" required placeholder="Введите логин">
+        </div>
+
+        <div class="form-group">
+            <label>Пароль:</label>
+            <input type="password" name="password" required placeholder="Введите пароль">
+        </div>
+
+        <button type="submit" class="btn-login">Войти</button>
+    </form>
+
+    <div class="login-footer">
+        Приложение по управлению документами ЦАП
+    </div>
+</div>
+</body>
+</html>

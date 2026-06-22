@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Подтверждение ознакомления</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/user/dashboard" th:class="${currentPage == 'dashboard' ? 'active' : ''}">Главная</a>
+        <a href="/user/pending" th:class="${currentPage == 'pending' ? 'active' : ''}">Документы</a>
+        <a href="/user/history" th:class="${currentPage == 'history' ? 'active' : ''}">История</a>
+        <a href="/user/tasks" th:class="${currentPage == 'tasks' ? 'active' : ''}">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Подтверждение ознакомления</h1>
+
+    <div class="card">
+        <h2 th:text="${assignment.document.title}">Название документа</h2>
+        <p><strong>Описание:</strong> <span th:text="${assignment.document.description}">Описание</span></p>
+        <p><strong>Файл:</strong>
+            <a th:href="@{'/api/admin/files/download/' + ${assignment.document.fileName}}" target="_blank">
+                Скачать документ
+            </a>
+        </p>
+        <p><strong>Назначен:</strong> <span th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</span></p>
+        <p><strong>Назначил:</strong> <span th:text="${assignment.assignedBy != null ? assignment.assignedBy.fullName : 'Система'}">Админ</span></p>
+
+        <hr>
+
+        <form method="post" action="">
+            <div class="form-group">
+                <label>Комментарий (необязательно):</label>
+                <textarea name="notes" rows="3" placeholder="Оставьте комментарий, если нужно..."></textarea>
+            </div>
+
+            <div class="alert alert-warning">
+                <p>Я подтверждаю, что ознакомился с содержимым документа и принимаю его условия.</p>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Подтвердить ознакомление</button>
+                <a href="/user/pending" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

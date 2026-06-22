@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление пользователями</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/users.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="table-header">
+        <h1>Пользователи</h1>
+        <a href="/admin/users/create" class="btn">Новый пользователь</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Логин</th>
+            <th>ФИО</th>
+            <th>Email</th>
+            <th>Отдел</th>
+            <th>Роль</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.id}">1</td>
+            <td th:text="${user.username}">admin</td>
+            <td th:text="${user.fullName}">Иванов Иван</td>
+            <td th:text="${user.email}">ivan@mail.ru</td>
+            <td th:text="${user.department}">IT</td>
+            <td>
+                <span th:if="${user.role.name() == 'ROLE_ADMIN'}" class="badge-admin">Админ</span>
+                <span th:if="${user.role.name() == 'ROLE_USER'}" class="badge-user">Пользователь</span>
+            </td>
+            <td>
+                <a th:href="@{'/admin/users/edit/' + ${user.id}}" class="btn-small">Ред.</a>
+                <button type="button"
+                        th:attr="data-id=${user.id}, data-name=${user.fullName}"
+                        onclick="deleteUser(this)"
+                        class="btn-small btn-danger">Удалить</button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>История ознакомлений</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/user/dashboard" th:class="${currentPage == 'dashboard' ? 'active' : ''}">Главная</a>
+        <a href="/user/pending" th:class="${currentPage == 'pending' ? 'active' : ''}">Документы</a>
+        <a href="/user/history" th:class="${currentPage == 'history' ? 'active' : ''}">История</a>
+        <a href="/user/tasks" th:class="${currentPage == 'tasks' ? 'active' : ''}">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>История ознакомлений</h1>
+
+    <div th:if="${#lists.isEmpty(history)}" class="info-message">
+        <p>У вас пока нет подписанных документов.</p>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(history)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Описание</th>
+                <th>Файл</th>
+                <th>Дата подписания</th>
+                <th>Комментарий</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="ack : ${history}">
+                <td th:text="${ack.assignment.document.title}">Название</td>
+                <td th:text="${ack.assignment.document.description}">Описание</td>
+                <td>
+                    <a th:href="@{'/api/admin/files/download/' + ${ack.assignment.document.fileName}}"
+                       target="_blank">Скачать</a>
+                </td>
+                <td th:text="${#temporals.format(ack.confirmedAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 15:30</td>
+                <td th:text="${ack.notes != null ? ack.notes : '-'}">Комментарий</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

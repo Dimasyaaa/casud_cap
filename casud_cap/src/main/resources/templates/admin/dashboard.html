@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель администратора</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+
+    <h1>Личный кабинет</h1>
+
+    <div class="help-section">
+        <h2>Возможности системы</h2>
+
+        <div class="help-cards">
+            <div class="help-card">
+                <h3>Управление пользователями</h3>
+                <ul>
+                    <li>Просмотр списка всех пользователей системы</li>
+                    <li>Создание новых учётных записей</li>
+                    <li>Редактирование данных пользователей</li>
+                </ul>
+                <a href="/admin/users" class="btn-small">Перейти к управлению</a>
+            </div>
+
+            <div class="help-card">
+                <h3>Работа с документами</h3>
+                <ul>
+                    <li>Загрузка новых документов в систему</li>
+                    <li>Редактирование документов</li>
+                    <li>Просмотр истории ознакомления</li>
+                </ul>
+                <a href="/admin/documents" class="btn-small">Перейти к документам</a>
+            </div>
+
+            <div class="help-card">
+                <h3>Назначение документов</h3>
+                <ul>
+                    <li>Назначение документов пользователям</li>
+                    <li>Отслеживание статуса подписания</li>
+                </ul>
+                <a href="/admin/assignments" class="btn-small">Перейти к назначениям</a>
+            </div>
+
+            <div class="help-card">
+                <h3>Управление поручениями</h3>
+                <ul>
+                    <li>Создание поручений для пользователей</li>
+                    <li>Установка сроков выполнения</li>
+                    <li>Отслеживание прогресса</li>
+                </ul>
+                <a href="/admin/tasks" class="btn-small">Перейти к поручениям</a>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-stats">
+        <div class="stat-card">
+            <h3>Пользователи</h3>
+            <p class="stat-number" th:text="${totalUsers}">50</p>
+            <a href="/admin/users" class="btn-small">Управление</a>
+        </div>
+
+        <div class="stat-card">
+            <h3>Документы</h3>
+            <p class="stat-number" th:text="${totalDocuments}">50</p>
+            <a href="/admin/documents" class="btn-small">Управление</a>
+        </div>
+
+        <div class="stat-card">
+            <h3>Назначения</h3>
+            <p class="stat-number" th:text="${totalAssignments}">50</p>
+            <a href="/admin/assignments" class="btn-small">Управление</a>
+        </div>
+
+        <div class="stat-card">
+            <h3>Подписано</h3>
+            <p class="stat-number" th:text="${acknowledged}">32</p>
+            <p class="stat-desc">Не подписано: <span th:text="${pending}">15</span></p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Поручения</h3>
+            <p class="stat-number" th:text="${totalTasks}">20</p>
+            <p class="stat-desc">
+                Выполнено: <span th:text="${completedTasks}">10</span> |
+                В работе: <span th:text="${inProgressTasks}">5</span>
+            </p>
+            <a href="/admin/tasks" class="btn-small">Управление</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

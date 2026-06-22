@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Управление документами</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/documents.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="table-header">
+        <h1>Документы</h1>
+        <a href="/web/documents/upload" class="btn">Загрузить документ</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Название</th>
+            <th>Описание</th>
+            <th>Файл</th>
+            <th>Загрузил</th>
+            <th>Дата</th>
+            <th>Действия</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="doc : ${documents}">
+            <td th:text="${doc.id}">1</td>
+            <td th:text="${doc.title}">Название</td>
+            <td th:text="${doc.description}">Описание</td>
+            <td>
+                <a th:href="@{'/api/admin/files/download/' + ${doc.fileName}}" target="_blank">
+                    Скачать
+                </a>
+            </td>
+            <td th:text="${doc.uploadedBy != null ? doc.uploadedBy.fullName : 'Неизвестно'}">Иванов</td>
+            <td th:text="${#temporals.format(doc.uploadedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+            <td>
+                <a th:href="@{'/admin/documents/edit/' + ${doc.id}}" class="btn-small">Ред.</a>
+                <button type="button"
+                        th:attr="data-id=${doc.id}, data-title=${doc.title}"
+                        onclick="deleteDocument(this)"
+                        class="btn-small btn-danger">Удалить</button>
+            </td>
+        </tr>
+        </tbody>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${task != null and task.id != null ? 'Редактирование поручения' : 'Новое поручение'}">
+        Новое поручение
+    </title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/admin-tasks.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-actions">
+        <h1 th:text="${parentTask != null ? 'Создание вложенного поручения' :
+                     (task != null and task.id != null ? 'Редактирование поручения' : 'Создание нового поручения')}">
+            Создание поручения
+        </h1>
+        <a href="/admin/tasks" class="btn btn-secondary">Назад</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div th:if="${parentTask != null}" class="alert alert-info">
+        <p>Родительское поручение: <strong th:text="${parentTask.title}"></strong></p>
+        <p>Исполнитель: <span th:text="${parentTask.assignee.fullName}"></span></p>
+    </div>
+
+    <div th:if="${task != null and task.id != null}" class="alert alert-warning">
+        <p>Редактирование поручения. Можно изменить только описание и срок выполнения.</p>
+    </div>
+
+    <form th:action="${task != null and task.id != null ? '/api/admin/tasks/' + task.id : '/api/admin/tasks'}"
+          method="post"
+          class="card"
+          id="taskForm"
+          enctype="multipart/form-data">
+
+        <input type="hidden" name="_method" th:if="${task != null and task.id != null}" value="PUT" />
+        <input type="hidden" name="parentTask.id" th:if="${parentTask != null}" th:value="${parentTask.id}">
+
+        <div class="form-group">
+            <label for="title">Название поручения:</label>
+            <input type="text"
+                   id="title"
+                   name="title"
+                   required
+                   placeholder="Введите название поручения"
+                   class="form-control"
+                   th:value="${task != null ? task.title : ''}"
+                   th:readonly="${task != null and task.id != null}">
+            <small th:if="${task != null and task.id != null}" class="text-muted">Название нельзя изменить</small>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Описание:</label>
+            <textarea id="description"
+                      name="description"
+                      rows="4"
+                      placeholder="Подробное описание задачи"
+                      class="form-control"
+                      th:text="${task != null ? task.description : ''}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="assigneeId">Исполнитель:</label>
+            <select id="assigneeId"
+                    name="assigneeId"
+                    required
+                    class="form-control"
+                    th:disabled="${task != null and task.id != null}">
+                <option value="">-- Выберите исполнителя --</option>
+                <option th:each="user : ${users}"
+                        th:value="${user.id}"
+                        th:text="|${user.fullName} (${user.department})|"
+                        th:selected="${task != null and task.assignee != null and task.assignee.id == user.id}">
+                </option>
+            </select>
+            <small th:if="${task != null and task.id != null}" class="text-muted">Исполнителя нельзя изменить</small>
+        </div>
+
+        <div class="form-group">
+            <label for="deadline">Срок выполнения:</label>
+            <input type="datetime-local"
+                   id="deadline"
+                   name="deadline"
+                   class="form-control"
+                   th:value="${task != null and task.dueDate != null ? #temporals.format(task.dueDate, 'yyyy-MM-dd') + 'T' + #temporals.format(task.dueDate, 'HH:mm') : ''}">
+        </div>
+
+        <div class="form-group">
+            <label for="priority">Приоритет:</label>
+            <select id="priority"
+                    name="priority"
+                    class="form-control"
+                    th:disabled="${task != null and task.id != null}">
+                <option value="LOW" th:selected="${task != null and task.priority == 'LOW'}">Низкий</option>
+                <option value="MEDIUM" th:selected="${task == null or task.priority == 'MEDIUM'}">Средний</option>
+                <option value="HIGH" th:selected="${task != null and task.priority == 'HIGH'}">Высокий</option>
+                <option value="URGENT" th:selected="${task != null and task.priority == 'URGENT'}">Срочный</option>
+            </select>
+            <small th:if="${task != null and task.id != null}" class="text-muted">Приоритет нельзя изменить</small>
+        </div>
+
+        <div class="form-group">
+            <label for="file">Прикрепить файл (необязательно):</label>
+            <input type="file" id="file" name="file" class="form-control">
+            <div th:if="${task != null and task.fileName != null}" class="file-info">
+                <small class="text-muted">Текущий файл:
+                    <a th:href="@{'/api/admin/files/download/' + ${task.fileName}}" target="_blank">
+                        ${task.fileName}
+                    </a>
+                </small>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            <p>Администратор может создавать поручения в любой отдел.</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary" th:text="${task != null and task.id != null ? 'Сохранить изменения' : 'Создать поручение'}">
+                Создать поручение
+            </button>
+            <a href="/admin/tasks" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

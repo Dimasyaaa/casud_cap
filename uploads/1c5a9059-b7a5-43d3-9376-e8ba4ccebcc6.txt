@@ -1,0 +1,29 @@
+Intellj IDEA - Среда разработки (IDE). В ней ты будешь открывать проект (Casud_cap.zip), писать код, запускать и отлаживать приложение.
+Главное: уметь импортировать проект (через File -> Open), настроить JDK и запустить main-метод.
+Pg admin- Визуальный инструмент для работы с PostgreSQL.
+Главное: уметь подключаться к БД, смотреть таблицы, выполнять простые SQL-запросы.
+Java/JDK — это то, без чего Java не работает. Набор программ для компиляции и запуска кода.
+Главное: проверить, что в IntelliJ указана правильная версия JDK (File -> Project Structure -> SDK).
+Spring boot- Фреймворк для создания веб-приложений на Java.
+«Пишет бэк и фронт» — да, бэк на Java, фронт — либо HTML-шаблоны (Thymeleaf), либо JSON (REST API).
+Главное: знать структуру Spring Boot проекта, уметь запускать, находить application.properties.
+JPA (Java Persistence API) - Способ работать с базой данных через Java-объекты. Вместо SQL пишешь @Entity классы, а Spring сам сохраняет их в БД.
+Главное: понимать аннотации @Entity, @Id, @Column.
+Thymeleaf - Шаблонизатор для HTML. Позволяет вставлять переменные с сервера прямо в страницу.
+Главное: видеть в коде HTML с th:text, th:each — это Thymeleaf.
+RestTemplate/RestClient - Классы для отправки HTTP-запросов из Java-кода на другие сервисы.
+RestTemplate — старый, RestClient — новый.
+Главное: понимать, что это инструменты для общения с внешними API.
+MVC  -  Паттерн, на котором построен Spring. Model — данные. View — отображение (страница). Controller — обработчик запросов
+Главное: находить контроллеры (классы с @Controller).
+RequestMapping - Аннотация, которая связывает URL с методом. @GetMapping("/users") — метод запустится при GET-запросе на /users.
+Главное: уметь читать, на какой URL отвечает контроллер.
+RESTFul API - Стиль построения веб-сервисов, где данные передаются в формате JSON, а методы HTTP (GET, POST) означают действия.
+Главное: отличать от MVC: если приложение отдает JSON — это REST.
+PorsgresaJDBC Driver in Spring boot - Библиотека, которая позволяет Spring Boot соединяться с PostgreSQL.
+Настройки лежат в application.properties:
+properties
+spring.datasource.url=jdbc:postgresql://localhost/...
+spring.datasource.username=...
+spring.datasource.password=...
+Главное: знать, где лежит доступ к БД в проекте.

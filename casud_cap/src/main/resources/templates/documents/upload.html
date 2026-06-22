@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Загрузка документа</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/documents.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/reports">Отчёты</a>
+        <a href="/admin/tasks">Поручения</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="page-header">
+        <h1>Загрузка нового документа</h1>
+        <a href="/admin/documents" class="btn btn-secondary">Назад</a>
+    </div>
+
+    <input type="hidden" id="currentUserId" th:value="${currentUser.id}">
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div class="upload-container">
+        <div class="upload-card">
+            <h2>Загрузите документ в систему</h2>
+            <p class="text-muted">Поддерживаемые форматы: PDF, DOC, DOCX, XLS, XLSX, TXT</p>
+
+            <form method="post" action="/api/admin/files/upload" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+                <div class="form-group">
+                    <label>Название документа:</label>
+                    <input type="text" name="title" required placeholder="Введите название документа" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label>Описание:</label>
+                    <textarea name="description" rows="3" placeholder="Краткое описание документа" class="form-control"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="file">Прикрепить файл:</label>
+                    <input type="file" id="file" name="file" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Загружает:</label>
+                    <input type="text" class="form-control" th:value="${currentUser.fullName}" readonly disabled>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Загрузить документ</button>
+                    <a href="/admin/documents" class="btn btn-secondary">Отмена</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="upload-info">
+            <h3>Информация</h3>
+            <ul>
+                <li>Максимальный размер файла: 10 МБ</li>
+                <li>Документ будет доступен для назначения пользователям</li>
+                <li>После загрузки можно отредактировать название и описание</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>
