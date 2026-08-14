@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Вход по пропуску</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body class="login-body">
+<img src="/images/KGMKlogo.png" alt="Логотип" class="login-logo">
+
+<div class="login-container">
+    <h1>Система ознакомления с документами</h1>
+
+    <div th:if="${param.error}" class="error-message">
+        <span th:if="${param.error[0] == 'true'}">Пропуск не распознан. Попробуйте ещё раз.</span>
+        <span th:if="${param.error[0] == 'admin'}">Администратор не может входить по пропуску.</span>
+        <span th:if="${param.error[0] == 'server'}">Ошибка сервера. Попробуйте позже.</span>
+    </div>
+
+    <div class="reader-container">
+        <button type="button" id="scanButton"
+                class="btn-scan"
+                data-pass-reader="login"
+                data-reset-delay="2000">
+            Нажмите для входа в систему
+        </button>
+    </div>
+
+    <form method="post" action="/login/pass" id="passForm" style="display: none;">
+        <input type="text" name="nomkard" id="nomkardInput">
+    </form>
+
+    <div class="login-footer">
+        <p><a href="/login"> Войти по логину </a></p>
+    </div>
+</div>
+
+<script src="/js/pass-reader.js"></script>
+</body>
+</html>

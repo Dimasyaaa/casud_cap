@@ -1,0 +1,49 @@
+/* НАСТРОЙКА ЦВЕТОВ РАЗМЕРОВ И СКРУГЛЕНИЙ */
+:root {
+    /* мягкая бирюзовая палитра */
+    --brand-primary: #009CA6;
+    --brand-primary-dark: #006B73;
+    --brand-primary-darker: #004A50;
+    --brand-primary-light: #4DB8C0;
+    --brand-primary-lighter: #A8DDE3;
+    --brand-primary-bg: #F0F7F8;
+
+    /* Нейтральные цвета */
+    --gray: #5A6B6E;
+    --light-gray: #E8F0F1;
+    --dark-gray: #2A3B3E;
+    --white: #FFFFFF;
+    --border: #C8D8DA;
+    --bg: #F5FAFB;
+
+    /* Статусы — приглушённые */
+    --danger: #D9534F;
+    --danger-hover: #C9302C;
+    --danger-bg: #FDF0EF;
+    --success: #5CB85C;
+    --success-bg: #EFF9EF;
+    --warning: #F0AD4E;
+    --warning-bg: #FDF6EC;
+
+    /* Размеры */
+    --btn-padding: 16px 32px;
+    --btn-font: 18px;
+    --btn-radius: 12px;
+    --btn-lg-padding: 24px 48px;
+    --btn-lg-font: 22px;
+    --btn-sm-padding: 12px 24px;
+    --btn-sm-font: 16px;
+    --input-padding: 14px 16px;
+    --input-font: 16px;
+
+    /* Скругления */
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --radius-full: 50%;
+
+    /* Общие значения */
+    --font-main: Tahoma, Geneva, Verdana, sans-serif;
+    --transition: all 0.3s;
+    --shadow: 0 2px 8px rgba(0, 107, 115, 0.08);
+}

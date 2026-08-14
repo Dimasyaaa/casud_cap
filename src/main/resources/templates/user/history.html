@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>История ознакомлений</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/session.js" defer></script>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/user/dashboard" th:if="${!passEntry}">Главная</a>
+        <a href="/user/pending">Документы</a>
+        <a href="/user/tasks" th:if="${!passEntry}">Поручения</a>
+        <a href="/user/history" class="active">История</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container-full">
+
+    <div class="document-section overdue-section" id="section-overdue">
+        <div class="section-header-with-pagination">
+            <h2 class="section-title overdue-title">
+                Просроченные документы
+                <div th:if="${not #lists.isEmpty(overdueAssignments)}" class="pagination-inline">
+                    <a th:if="${overdueHasPrevious}"
+                       th:href="@{/user/history(overduePage=${overdueCurrentPage - 1}, historyPage=${historyCurrentPage}, signedPage=${signedCurrentPage})}"
+                       class="btn-touch btn-secondary btn-small-nav">Назад</a>
+                    <span th:if="${!overdueHasPrevious}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Назад</span>
+
+                    <span class="page-info-inline">
+                        <strong th:text="${overdueCurrentPage + 1}">1</strong>/<strong th:text="${overdueTotalPages}">1</strong>
+                    </span>
+
+                    <a th:if="${overdueHasNext}"
+                       th:href="@{/user/history(overduePage=${overdueCurrentPage + 1}, historyPage=${historyCurrentPage}, signedPage=${signedCurrentPage})}"
+                       class="btn-touch btn-primary btn-small-nav">Вперёд</a>
+                    <span th:if="${!overdueHasNext}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Вперёд</span>
+                </div>
+                <span class="badge-count overdue-badge" th:text="${totalOverdueDocuments}">0</span>
+            </h2>
+        </div>
+
+        <div th:if="${#lists.isEmpty(overdueAssignments)}" class="empty-message">
+            Нет просроченных документов
+        </div>
+
+        <table th:if="${not #lists.isEmpty(overdueAssignments)}" class="document-table">
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Назначен</th>
+                <th>Срок</th>
+                <th>Просрочено на</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${overdueAssignments}" class="overdue-row">
+                <td>
+                    <a th:href="@{'/user/history/view/' + ${assignment.id}}"
+                       th:text="${assignment.document.title}"
+                       style="color: inherit; text-decoration: none; font-weight: 600;">
+                        Название
+                    </a>
+                </td>
+                <td th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${#temporals.format(assignment.dueDate, 'dd.MM.yyyy')}" class="overdue-date">
+                    01.01.2026
+                </td>
+                <td class="overdue-days">
+                    <th:block th:if="${T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) < 24}">
+                        <span th:text="${T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now())}">0</span>
+                        <span th:text="${T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) == 1} ? 'час' : (${T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) >= 2 and T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) <= 4} ? 'часа' : 'часов')">часов</span>
+                    </th:block>
+                    <th:block th:unless="${T(java.time.temporal.ChronoUnit).HOURS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) < 24}">
+                        <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(assignment.dueDate, T(java.time.LocalDateTime).now())}">0</span>
+                        <span th:text="${T(java.time.temporal.ChronoUnit).DAYS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) == 1} ? 'день' : (${T(java.time.temporal.ChronoUnit).DAYS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) >= 2 and T(java.time.temporal.ChronoUnit).DAYS.between(assignment.dueDate, T(java.time.LocalDateTime).now()) <= 4} ? 'дня' : 'дней')">дней</span>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="document-section signed-section" id="section-signed">
+        <div class="section-header-with-pagination">
+            <h2 class="section-title signed-title">
+                Документы
+                <div th:if="${not #lists.isEmpty(acknowledgedAssignments)}" class="pagination-inline">
+                    <a th:if="${signedHasPrevious}"
+                       th:href="@{/user/history(overduePage=${overdueCurrentPage}, historyPage=${historyCurrentPage}, signedPage=${signedCurrentPage - 1})}"
+                       class="btn-touch btn-secondary btn-small-nav">Назад</a>
+                    <span th:if="${!signedHasPrevious}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Назад</span>
+
+                    <span class="page-info-inline">
+                        <strong th:text="${signedCurrentPage + 1}">1</strong>/<strong th:text="${signedTotalPages}">1</strong>
+                    </span>
+
+                    <a th:if="${signedHasNext}"
+                       th:href="@{/user/history(overduePage=${overdueCurrentPage}, historyPage=${historyCurrentPage}, signedPage=${signedCurrentPage + 1})}"
+                       class="btn-touch btn-primary btn-small-nav">Вперёд</a>
+                    <span th:if="${!signedHasNext}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Вперёд</span>
+                </div>
+                <span class="badge-count signed-badge" th:text="${totalSignedDocuments}">0</span>
+            </h2>
+        </div>
+
+        <div th:if="${#lists.isEmpty(acknowledgedAssignments)}" class="empty-message">
+            Нет подписанных документов
+        </div>
+
+        <table th:if="${not #lists.isEmpty(acknowledgedAssignments)}" class="document-table">
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Назначен</th>
+                <th>Срок</th>
+                <th>Ознакомлен</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${acknowledgedAssignments}">
+                <td>
+                    <a th:href="@{'/user/history/view/' + ${assignment.id}}"
+                       th:text="${assignment.document.title}"
+                       style="color: inherit; text-decoration: none; font-weight: 600;">
+                        Название
+                    </a>
+                </td>
+                <td th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${assignment.dueDate != null ? #temporals.format(assignment.dueDate, 'dd.MM.yyyy') : '—'}">
+                    01.01.2026
+                </td>
+                <td th:text="${assignment.acknowledgedAt != null ? #temporals.format(assignment.acknowledgedAt, 'dd.MM.yyyy') : '—'}">
+                    01.01.2026
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

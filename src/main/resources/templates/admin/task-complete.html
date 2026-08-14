@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Выполнение поручения</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/admin-tasks.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-actions">
+        <h1>Выполнение поручения</h1>
+        <a th:href="@{'/admin/tasks/view/' + ${task.id}}" class="btn btn-secondary">← Назад</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div class="task-details card">
+        <h2 th:text="${task.title}">Название поручения</h2>
+        <p><strong>Описание:</strong> <span th:text="${task.description}">Описание</span></p>
+        <p><strong>Статус:</strong>
+            <span th:switch="${task.status.name()}" class="badge">
+                <span th:case="'IN_PROGRESS'" class="badge-info">В работе</span>
+                <span th:case="'NEW'" class="badge-warning">Новое</span>
+                <span th:case="*" class="badge-secondary">Другое</span>
+            </span>
+        </p>
+    </div>
+
+    <form class="complete-form card" th:action="@{'/api/admin/tasks/' + ${task.id} + '/complete'}" method="post" id="completeForm">
+        <div class="form-group">
+            <label for="comment">Комментарий о выполнении:</label>
+            <textarea id="comment" name="comment" rows="4" class="form-control"
+                      placeholder="Опишите, что было сделано..."></textarea>
+            <small class="text-muted">Необязательное поле</small>
+        </div>
+
+        <div class="alert alert-info">
+            <p>После подтверждения поручение будет отмечено как выполненное.</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-success">Подтвердить выполнение</button>
+            <a th:href="@{'/admin/tasks/view/' + ${task.id}}" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

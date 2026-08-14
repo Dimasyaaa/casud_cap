@@ -1,0 +1,86 @@
+/* БАЗОВЫЕ СТИЛИ( ОТСТУПЫ НАСТРОЙКА КОНТЕЙНЕРОВ ЗАДНИКА) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    font-weight: 400;
+    background-color: var(--bg);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E...%3C/svg%3E");
+    background-repeat: repeat;
+    color: var(--dark-gray);
+    line-height: 1.6;
+    font-size: 16px;
+    position: relative;
+    min-height: 100vh;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 200px, rgba(0, 156, 166, 0.02) 200px, rgba(0, 156, 166, 0.02) 202px), repeating-linear-gradient(-45deg, transparent, transparent 300px, rgba(0, 156, 166, 0.015) 300px, rgba(0, 156, 166, 0.015) 302px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body > * {
+    position: relative;
+    z-index: 1;
+}
+
+h1, h2, h3, h4, h5, h6, .nav a, .btn, .section-title, .badge-count, .stat-number {
+    font-family: var(--font-main);
+    font-weight: 700;
+}
+
+/* ==================== БАЗОВЫЕ ЭЛЕМЕНТЫ ==================== */
+.container, .container-full {
+    width: 100%;
+    max-width: 100%;
+    padding: 30px 40px;
+    margin: 0;
+}
+
+h1 {
+    color: var(--brand-primary-dark);
+    margin-bottom: 30px;
+    font-weight: 700;
+    border-bottom: 3px solid var(--brand-primary-lighter);
+    padding-bottom: 20px;
+    font-size: 32px;
+}
+
+h2 {
+    color: var(--brand-primary-dark);
+    margin: 25px 0 20px;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+h3 {
+    color: var(--brand-primary);
+    margin-bottom: 18px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow);
+    margin: 25px 0;
+    border: 1px solid var(--border);
+}
+
+.text-muted {
+    color: var(--gray);
+    font-style: italic;
+}

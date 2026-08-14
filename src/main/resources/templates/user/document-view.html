@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${document.title}">Просмотр документа</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/button.js" defer></script>
+    <script src="/js/session.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/user/dashboard" th:if="${!passEntry}">Главная</a>
+        <a href="/user/pending">Документы</a>
+        <a href="/user/tasks" th:if="${!passEntry}">Поручения</a>
+        <a href="/user/history" class="active">История</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container-full doc-compact">
+    <div class="page-header">
+        <h1 th:text="${document.title}">Название документа</h1>
+        <div class="doc-dates card">
+            <div class="date-row">
+                <span class="date-label">Назначен:</span>
+                <span class="date-value" th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</span>
+            </div>
+            <div class="date-row" th:classappend="${assignment.dueDate != null && assignment.dueDate.isBefore(T(java.time.LocalDateTime).now())} ? 'date-overdue' : ''">
+                <span class="date-label">Срок до:</span>
+                <span class="date-value" th:text="${assignment.dueDate != null ? #temporals.format(assignment.dueDate, 'dd.MM.yyyy') : 'Не указан'}">01.01.2026</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="document-viewer card" id="viewer-top">
+        <div class="viewer-toolbar">
+            <button type="button" class="btn-touch btn-small-touch" onclick="zoomOut()">Уменьшить</button>
+            <button type="button" class="btn-touch btn-small-touch" onclick="zoomIn()">Увеличить</button>
+            <button type="button" class="btn-touch btn-small-touch" onclick="resetZoom()">Сбросить</button>
+        </div>
+
+        <div class="viewer-content" id="viewerContent">
+            <div th:if="${#strings.endsWith(document.fileName, '.pdf')}" class="pdf-container">
+                <iframe th:src="@{'/api/user/files/view/' + ${document.fileName} + '#toolbar=0'}"
+                        width="100%"
+                        height="800px"
+                        style="border: none; border-radius: 4px;"
+                        id="pdfViewer">
+                </iframe>
+                <div id="pdfFallback" style="display: none; text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px; margin-top: 20px;">
+                    <h4>PDF не отображается</h4>
+                    <p>Откройте файл в новой вкладке:</p>
+                    <div style="margin-top: 15px;">
+                        <a th:href="@{'/api/user/files/view/' + ${document.fileName}}" target="_blank" class="btn-touch btn-primary">
+                            Открыть PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${#strings.endsWith(document.fileName, '.doc') or #strings.endsWith(document.fileName, '.docx')}" class="office-container">
+                <div class="office-notice">
+                    <h4>Документ Microsoft Word</h4>
+                    <p>Формат Word не поддерживается браузерами для прямого просмотра.</p>
+                    <p class="instruction">Нажмите кнопку ниже, чтобы открыть файл в Microsoft Word на вашем компьютере.</p>
+                    <a th:href="@{'/api/admin/files/download/' + ${document.fileName}}" class="btn-touch btn-primary" target="_blank">
+                        Открыть в Word
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${#strings.endsWith(document.fileName, '.xls') or #strings.endsWith(document.fileName, '.xlsx')}" class="office-container">
+                <div class="office-notice excel-notice">
+                    <h4>Таблица Microsoft Excel</h4>
+                    <p>Формат Excel не поддерживается браузерами для прямого просмотра.</p>
+                    <p class="instruction">Нажмите кнопку ниже, чтобы открыть файл в Microsoft Excel на вашем компьютере.</p>
+                    <a th:href="@{'/api/admin/files/download/' + ${document.fileName}}" class="btn-touch btn-primary excel-btn" target="_blank">
+                        Открыть в Excel
+                    </a>
+                </div>
+            </div>
+
+            <div th:if="${#strings.endsWith(document.fileName, '.jpg') or #strings.endsWith(document.fileName, '.jpeg') or #strings.endsWith(document.fileName, '.png')}"
+                 class="image-container">
+                <img th:src="@{'/api/user/files/view/' + ${document.fileName}}"
+                     alt="Document"
+                     id="imageViewer"
+                     style="max-width: 100%; height: auto; display: block; margin: 0 auto;">
+            </div>
+
+            <div th:if="${#strings.endsWith(document.fileName, '.txt')}" class="text-container">
+                <pre th:text="${documentContent}">Содержимое файла...</pre>
+            </div>
+
+            <div th:unless="${#strings.endsWith(document.fileName, '.pdf') or #strings.endsWith(document.fileName, '.doc') or #strings.endsWith(document.fileName, '.docx') or #strings.endsWith(document.fileName, '.xls') or #strings.endsWith(document.fileName, '.xlsx') or #strings.endsWith(document.fileName, '.jpg') or #strings.endsWith(document.fileName, '.jpeg') or #strings.endsWith(document.fileName, '.png') or #strings.endsWith(document.fileName, '.txt')}"
+                 class="unsupported-format">
+                <div class="notice">
+                    <h3>Скачайте файл для просмотра</h3>
+                    <a th:href="@{'/api/admin/files/download/' + ${document.fileName}}" class="btn-touch btn-primary">Скачать файл</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="acknowledge-section card" id="sign-section" th:unless="${historyView}">
+        <h3>Ознакомление с документом</h3>
+
+        <div id="step1">
+            <div class="acknowledge-actions">
+                <button type="button"
+                        class="btn-touch btn-success"
+                        onclick="startAcknowledgment()">
+                    Ознакомлен
+                </button>
+            </div>
+        </div>
+
+        <div id="step2" style="display: none;">
+
+            <div id="readerStatus"
+                 class="reader-status waiting"
+                 data-pass-reader="acknowledge"
+                 data-polling-delay="12000"
+                 data-reset-delay="3000">
+                Приложите пропуск к считывателю...
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="floating-nav">
+    <a th:href="${historyView != null && historyView} ? '/user/history' : '/user/pending'"
+       class="floating-btn floating-back" title="Назад к списку">
+        ← Назад к списку
+    </a>
+</div>
+
+<script th:inline="javascript">
+    const ASSIGNMENT_ID = [[${assignment.id}]];
+</script>
+<script src="/js/pass-reader.js"></script>
+<script src="/js/document-view.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Поручения</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/table-filters.js" defer></script>
+    <script src="/js/admin-tasks.js" defer></script>
+    <script src="/js/show-all.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="table-header">
+        <h1>Поручения</h1>
+        <div class="header-actions">
+            <label class="show-all-label">
+                <input type="checkbox" id="showAllCheckbox"
+                       th:checked="${showAll}"
+                       onchange="toggleShowAll()">
+                Показать все
+            </label>
+            <a href="/admin/tasks/create" class="btn">Новое поручение</a>
+        </div>
+    </div>
+
+    <div th:if="${param.success}" class="alert alert-success" th:text="${param.success}"></div>
+    <div th:if="${param.error}" class="alert alert-error" th:text="${param.error}"></div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div class="table-search">
+        <input type="text" id="searchTasks" placeholder="Поиск по названию, исполнителю, отделу, статусу...">
+        <div class="search-info" id="searchTasksInfo"></div>
+    </div>
+
+    <div class="card">
+        <table class="table" id="tasksTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="id" data-type="number" data-filter="none">
+                    <span class="header-text">ID</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('id', 'ID')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="title" data-type="text" data-filter="text">
+                    <span class="header-text">Название</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('title', 'Название')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="creator" data-type="text" data-filter="text">
+                    <span class="header-text">От кого</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('creator', 'От кого')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="assignee" data-type="text" data-filter="text">
+                    <span class="header-text">Кому</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('assignee', 'Кому')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="department" data-type="text" data-filter="text">
+                    <span class="header-text">Отдел</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('department', 'Отдел')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="createdAt" data-type="date" data-filter="date">
+                    <span class="header-text">Создано</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('createdAt', 'Дата создания')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="dueDate" data-type="date" data-filter="date">
+                    <span class="header-text">Срок</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('dueDate', 'Срок')" title="Меню">▼</span>
+                </th>
+                <th class="sortable filterable" data-column="status" data-type="text" data-filter="select">
+                    <span class="header-text">Статус</span>
+                    <span class="filter-icon" onclick="event.stopPropagation(); showColumnMenu('status', 'Статус')" title="Меню">▼</span>
+                </th>
+                <th>Файл</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="task : ${tasks}"
+                th:attr="data-title=${task.title},
+                         data-creator=${task.creator != null ? task.creator.fullName : 'Не указан'},
+                         data-assignee=${task.assignee != null ? task.assignee.fullName : 'Не назначен'},
+                         data-department=${task.assignee != null && task.assignee.department != null ? task.assignee.department : 'Не указан'},
+                         data-created-at=${#temporals.format(task.createdAt, 'dd.MM.yyyy HH:mm')},
+                         data-due-date=${task.dueDate != null ? #temporals.format(task.dueDate, 'dd.MM.yyyy HH:mm') : ''},
+                         data-status=${task.status.name() == 'NEW' ? 'Новое' :
+                                      (task.status.name() == 'IN_PROGRESS' ? 'В работе' :
+                                      (task.status.name() == 'COMPLETED' ? 'Выполнено' :
+                                      (task.status.name() == 'CANCELED' ? 'Отменено' :
+                                      (task.status.name() == 'REASSIGNED' ? 'Переадресовано' : ''))))}">
+                <td th:text="${task.id}">1</td>
+                <td>
+                    <div th:if="${task.parentTask != null}">
+                        <span class="subtask-marker">↳</span>
+                        <a th:href="@{'/admin/tasks/view/' + ${task.id}}"
+                           th:text="${task.title}">Название поручения</a>
+                    </div>
+                    <div th:if="${task.parentTask == null}">
+                        <a th:href="@{'/admin/tasks/view/' + ${task.id}}"
+                           th:text="${task.title}">Название поручения</a>
+                    </div>
+                </td>
+                <td th:text="${task.creator != null ? task.creator.fullName : 'Не указан'}">Иванов И.И.</td>
+                <td th:text="${task.assignee != null ? task.assignee.fullName : 'Не назначен'}">Петров П.П.</td>
+                <td th:text="${task.assignee != null && task.assignee.department != null ? task.assignee.department : 'Не указан'}">IT-отдел</td>
+                <td th:text="${#temporals.format(task.createdAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${task.dueDate != null ? #temporals.format(task.dueDate, 'dd.MM.yyyy') : '-'}">05.01.2026</td>
+                <td>
+                    <span th:switch="${task.status.name()}" class="badge">
+                        <span th:case="'NEW'" class="badge-warning">Новое</span>
+                        <span th:case="'IN_PROGRESS'" class="badge-info">В работе</span>
+                        <span th:case="'COMPLETED'" class="badge-success">Выполнено</span>
+                        <span th:case="'CANCELED'" class="badge-secondary">Отменено</span>
+                        <span th:case="'REASSIGNED'" class="badge-secondary">Переадресовано</span>
+                    </span>
+                </td>
+                <td>
+                    <a th:if="${task.fileName != null}"
+                       th:href="@{'/api/admin/files/download/' + ${task.fileName}}"
+                       target="_blank" class="btn-small">Скачать</a>
+                    <span th:if="${task.fileName == null}">-</span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a th:href="@{'/admin/tasks/view/' + ${task.id}}" class="btn-small">Просмотр</a>
+                        <a th:if="${task.status.name() != 'REASSIGNED'}"
+                           th:href="@{'/admin/tasks/edit/' + ${task.id}}"
+                           class="btn-small btn-primary">Ред.</a>
+                        <button th:if="${task.status.name() != 'REASSIGNED'}"
+                                type="button"
+                                th:attr="data-id=${task.id}"
+                                onclick="deleteTask(this)"
+                                class="btn-small btn-danger">Удалить</button>
+                        <span th:if="${task.status.name() == 'REASSIGNED'}" class="text-muted">Заблокировано</span>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(tasks)}">
+                <td colspan="9" class="no-data">Поручений не найдено</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div id="filterMenu" class="filter-menu" style="display: none;">
+        <div class="filter-menu-header">
+            <strong><span id="filterColumnName"></span></strong>
+            <button type="button" class="filter-close" onclick="hideFilterMenu()">×</button>
+        </div>
+
+        <div class="menu-section">
+            <div class="menu-section-title">Сортировка</div>
+            <div class="menu-option" onclick="applySort('asc')">
+                <span class="menu-option-icon">↑</span>
+                <span>От А до Я (по возрастанию)</span>
+            </div>
+            <div class="menu-option" onclick="applySort('desc')">
+                <span class="menu-option-icon">↓</span>
+                <span>От Я до А (по убыванию)</span>
+            </div>
+            <div class="menu-option" onclick="applySort('none')">
+                <span class="menu-option-icon">—</span>
+                <span>Сбросить сортировку</span>
+            </div>
+        </div>
+
+        <div class="menu-divider"></div>
+
+        <div id="filterSection" class="menu-section" style="display: none;">
+            <div class="menu-section-title">Фильтр</div>
+
+            <div id="textFilterContent" class="filter-content" style="display: none;">
+                <input type="text" id="textFilterInput" placeholder="Введите текст..." class="filter-input">
+                <div class="filter-actions">
+                    <button type="button" onclick="applyTextFilter()" class="btn btn-primary btn-small">Применить</button>
+                    <button type="button" onclick="clearTextFilter()" class="btn btn-secondary btn-small">Очистить</button>
+                </div>
+            </div>
+
+            <div id="dateFilterContent" class="filter-content" style="display: none;">
+                <div class="filter-group">
+                    <label>С даты:</label>
+                    <input type="date" id="dateFrom" class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <label>По дату:</label>
+                    <input type="date" id="dateTo" class="filter-input">
+                </div>
+                <div class="filter-actions">
+                    <button type="button" onclick="applyDateFilter()" class="btn btn-primary btn-small">Применить</button>
+                    <button type="button" onclick="clearDateFilter()" class="btn btn-secondary btn-small">Очистить</button>
+                </div>
+            </div>
+
+            <div id="selectFilterContent" class="filter-content" style="display: none;">
+                <div class="filter-checkbox-list">
+                    <label class="filter-checkbox-item">
+                        <input type="checkbox" value="Новое" class="selectFilterOption">
+                        <span>Новое</span>
+                    </label>
+                    <label class="filter-checkbox-item">
+                        <input type="checkbox" value="В работе" class="selectFilterOption">
+                        <span>В работе</span>
+                    </label>
+                    <label class="filter-checkbox-item">
+                        <input type="checkbox" value="Выполнено" class="selectFilterOption">
+                        <span>Выполнено</span>
+                    </label>
+                    <label class="filter-checkbox-item">
+                        <input type="checkbox" value="Отменено" class="selectFilterOption">
+                        <span>Отменено</span>
+                    </label>
+                    <label class="filter-checkbox-item">
+                        <input type="checkbox" value="Переадресовано" class="selectFilterOption">
+                        <span>Переадресовано</span>
+                    </label>
+                </div>
+                <div class="filter-actions">
+                    <button type="button" onclick="applySelectFilter()" class="btn btn-primary btn-small">Применить</button>
+                    <button type="button" onclick="clearSelectFilter()" class="btn btn-secondary btn-small">Очистить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="filterOverlay" class="filter-overlay" style="display: none;" onclick="hideFilterMenu()"></div>
+</div>
+</body>
+</html>

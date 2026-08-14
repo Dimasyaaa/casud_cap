@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${departmentName != null ? 'Отчёт: ' + departmentName : 'Отчёт по отделу'}">Отчёт по отделу</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div th:if="${departmentName != null}">
+        <div class="report-header">
+            <h1 th:text="'Отчёт по отделу: ' + ${departmentName}">Отчёт</h1>
+            <div class="report-actions">
+                <a th:href="@{'/admin/reports/export/department?deptName=' + ${departmentName}}"
+                   class="btn btn-success btn-small">
+                    Экспорт в Excel
+                </a>
+                <a href="/admin/reports" class="btn btn-secondary btn-small">К списку отчётов</a>
+            </div>
+        </div>
+
+        <div class="report-header">
+            <div class="document-info">
+                <p><strong>Название отдела:</strong> <span th:text="${departmentName}">Отдел</span></p>
+                <p><strong>Всего сотрудников:</strong> <span th:text="${totalUsers}">0</span></p>
+            </div>
+
+            <div class="stats-summary">
+                <div class="stat-badge">
+                    <span class="stat-badge-label">Всего назначений:</span>
+                    <span class="stat-badge-value" th:text="${totalAssignments}">0</span>
+                </div>
+                <div class="stat-badge success" th:if="${acknowledged > 0}">
+                    <span class="stat-badge-label">Ознакомлено:</span>
+                    <span class="stat-badge-value" th:text="${acknowledged}">0</span>
+                </div>
+                <div class="stat-badge danger" th:if="${pending > 0}">
+                    <span class="stat-badge-label">Ожидает/Просрочено:</span>
+                    <span class="stat-badge-value" th:text="${pending}">0</span>
+                </div>
+            </div>
+        </div>
+
+        <h2>Детализация по сотрудникам</h2>
+
+        <div th:if="${userStats != null and !userStats.isEmpty()}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Сотрудник</th>
+                    <th>Email</th>
+                    <th>Всего назначений</th>
+                    <th>Ознакомлено</th>
+                    <th>Просрочено</th>
+                    <th>Ожидает</th>
+                    <th>% выполнения</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="stat : ${userStats}">
+                    <td th:text="${stat.userName}">Иванов Иван</td>
+                    <td th:text="${stat.userEmail}">ivan@mail.ru</td>
+                    <td th:text="${stat.total}">0</td>
+                    <td th:text="${stat.acknowledged}" class="text-success">0</td>
+                    <td th:text="${stat.overdue}" class="text-danger">0</td>
+                    <td th:text="${stat.pending}" class="text-warning">0</td>
+                    <td>
+                        <div class="progress-bar" style="width: 100px; display: inline-block; vertical-align: middle; margin-right: 8px;">
+                            <div class="progress-fill"
+                                 th:style="'width: ' + ${stat.percent} + '%'"
+                                 th:classappend="${stat.percent >= 80 ? 'success' : (stat.percent >= 50 ? 'warning' : 'danger')}">
+                            </div>
+                        </div>
+                        <span th:text="${stat.percent} + '%'">0%</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${userStats == null or userStats.isEmpty()}" class="info-message">
+            <p>В этом отделе нет сотрудников или назначений</p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

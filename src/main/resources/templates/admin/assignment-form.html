@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новое назначение</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/assignments.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Новое назначение документов</h1>
+
+    <form id="assignmentForm" class="card">
+        <div class="form-group">
+            <label>Документы:</label>
+            <div class="select-controls">
+                <button type="button" onclick="selectAll('docCheckbox')" class="btn-small btn-primary">
+                    Выбрать все
+                </button>
+                <button type="button" onclick="deselectAll('docCheckbox')" class="btn-small btn-secondary">
+                    Снять выбор
+                </button>
+                <span id="selectedDocsCount" class="selected-count">Выбрано: 0</span>
+            </div>
+            <input type="text" id="searchDocuments" placeholder="Поиск по названию..." class="form-control"
+                   oninput="filterList('searchDocuments', 'documentsList')">
+            <div id="documentsList" class="checkbox-list">
+                <div th:each="doc : ${documents}" class="checkbox-item"
+                     th:attr="data-name=${doc.title.toLowerCase()}">
+                    <label>
+                        <input type="checkbox" name="documentIds" th:value="${doc.id}"
+                               class="docCheckbox" onchange="updateSelectedCount('docCheckbox', 'selectedDocsCount')">
+                        <span class="checkbox-label">
+                            <span th:text="${doc.title}">Название</span>
+                            <small class="doc-date" th:text="'(' + ${#temporals.format(doc.uploadedAt, 'dd.MM.yyyy')} + ')'">(09.07.2026)</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Пользователи:</label>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label for="departmentFilter" class="filter-label">Структурное подразделение (СП):</label>
+                    <select id="departmentFilter" class="form-control" onchange="filterByDepartmentAndSubDepartment()">
+                        <option value="">Все СП</option>
+                        <option th:each="dept : ${departments}"
+                                th:value="${dept}"
+                                th:text="${dept}">Отдел</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="subDepartmentFilter" class="filter-label">Внутреннее СП (ВСП):</label>
+                    <select id="subDepartmentFilter" class="form-control" onchange="filterByDepartmentAndSubDepartment()">
+                        <option value="">Все ВСП</option>
+                        <option value="Отдел развития и эксплуатац произ систем">Отдел развития и эксплуатац произ систем</option>
+                        <option value="Служба ремонта средств автоматизации">Служба ремонта средств автоматизации</option>
+                        <option value="Отдел экспл ПО автом-ых систем упр ТП">Отдел экспл ПО автом-ых систем упр ТП</option>
+                        <option value="Служба метрологии">Служба метрологии</option>
+                        <option value="Дежурная служба промышленной автоматизац">Дежурная служба промышленной автоматизац</option>
+                        <option value="Служба эксплуатации">Служба эксплуатации</option>
+                        <option value="Отдел технич средств производ систем">Отдел технич средств производ систем</option>
+                        <option value="Служба роботиз производ комплексов">Служба роботиз производ комплексов</option>
+                        <option value="Участок монтажно-наладочных работ">Участок монтажно-наладочных работ</option>
+                        <option value="Отдел экспл ТС автом-ных систем упр ТП">Отдел экспл ТС автом-ных систем упр ТП</option>
+                        <option value="Отдел обеспечения производства">Отдел обеспечения производства</option>
+                        <option value="Не указано">Не указано</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="select-controls">
+                <button type="button" onclick="selectAll('userCheckbox')" class="btn-small btn-primary">
+                    Выбрать всех
+                </button>
+                <button type="button" onclick="deselectAll('userCheckbox')" class="btn-small btn-secondary">
+                    Снять выбор
+                </button>
+                <span id="selectedUsersCount" class="selected-count">Выбрано: 0</span>
+            </div>
+            <input type="text" id="searchUsers" placeholder="Поиск по ФИО..." class="form-control"
+                   oninput="filterList('searchUsers', 'usersList')">
+            <div id="usersList" class="checkbox-list">
+                <div th:each="user : ${users}" class="checkbox-item"
+                     th:attr="data-name=${user.fullName.toLowerCase()},
+                              data-department=${user.department != null ? user.department : ''},
+                              data-sub-department=${user.subDepartment != null ? user.subDepartment : ''}">
+                    <label>
+                        <input type="checkbox" name="userIds" th:value="${user.id}"
+                               class="userCheckbox" onchange="updateSelectedCount('userCheckbox', 'selectedUsersCount')">
+                        <span class="checkbox-label">
+                            <span th:text="${user.fullName}">ФИО</span>
+                            <small class="user-department" th:if="${user.department != null}"
+                                   th:text="'СП: ' + ${user.department}">[СП: Отдел]</small>
+                            <small class="user-sub-department" th:if="${user.subDepartment != null && user.subDepartment != ''}"
+                                   th:text="'ВСП: ' + ${user.subDepartment}" style="color: #666; margin-left: 5px;">[ВСП: Внутреннее]</small>
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group form-group-date">
+            <label for="dueDate">Срок ознакомления (до):</label>
+            <input type="datetime-local" id="dueDate" name="dueDate" class="form-control" required>
+        </div>
+
+        <div class="selected-info" id="selectedInfo" style="display: none;">
+            <p>Выбрано документов: <strong id="selectedDocsCountInfo">0</strong> |
+                Пользователей: <strong id="selectedUsersCountInfo">0</strong> |
+                Всего назначений: <strong id="totalAssignments">0</strong></p>
+        </div>
+
+        <div class="alert alert-info">
+            <p>После назначения документы появятся в личных кабинетах выбранных пользователей.</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Назначить документы</button>
+            <a href="/admin/assignments" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+
+<div id="modalOverlay" class="modal-overlay" style="display: none;" onclick="closeModal()"></div>
+<div id="notificationModal" class="notification-modal" style="display: none;">
+    <div class="modal-header" id="modalHeader">
+        <span id="modalTitle" class="modal-title">Уведомление</span>
+        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Закрыть</button>
+        <button type="button" class="btn btn-primary" id="modalCreateMoreBtn" style="display: none;" onclick="closeModalAndCreateMore()">Создать ещё</button>
+    </div>
+</div>
+</body>
+</html>

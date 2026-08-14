@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёты</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/show-all.js" defer></script>
+    <script src="/js/table-filters.js" defer></script>
+    <script src="/js/reports.js" defer></script>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports" class="active">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Отчёты и статистика</h1>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card-modern stat-users">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${totalUsers}">0</div>
+                <div class="stat-label">Пользователей</div>
+            </div>
+        </div>
+
+        <div class="stat-card-modern stat-docs">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${totalDocuments}">0</div>
+                <div class="stat-label">Документов</div>
+            </div>
+        </div>
+
+        <div class="stat-card-modern stat-assignments">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${totalAssignments}">0</div>
+                <div class="stat-label">Всего назначений</div>
+            </div>
+        </div>
+
+        <div class="stat-card-modern stat-acknowledged">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${acknowledgedAssignments}">0</div>
+                <div class="stat-label">Ознакомлен</div>
+                <div class="stat-percent">
+                    <span th:text="${acknowledgedPercent}">0</span>%
+                </div>
+            </div>
+        </div>
+
+        <div class="stat-card-modern stat-pending">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${pendingAssignments}">0</div>
+                <div class="stat-label">Ожидает ознакомления</div>
+            </div>
+        </div>
+
+        <div class="stat-card-modern stat-overdue">
+            <div class="stat-content">
+                <div class="stat-number" th:text="${overdueAssignments}">0</div>
+                <div class="stat-label">Просрочено</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reports-filters">
+        <div class="filters-header">
+            <h2>Фильтры отчёта</h2>
+            <button type="button" class="btn-toggle-filters" onclick="toggleFilters()">
+                <span id="toggleIcon">▼</span> Свернуть/Развернуть
+            </button>
+        </div>
+
+        <form method="get" action="/admin/reports" id="reportsFilterForm" class="filters-content">
+            <div class="filter-section">
+                <h3>Период</h3>
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="fromDate">С даты:</label>
+                        <input type="date" id="fromDate" name="fromDate" th:value="${fromDate}" class="form-control">
+                    </div>
+                    <div class="filter-group">
+                        <label for="toDate">По дату:</label>
+                        <input type="date" id="toDate" name="toDate" th:value="${toDate}" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Документы</h3>
+                <div class="select-controls">
+                    <button type="button" onclick="selectAllCheckboxes('docCheckbox')" class="btn-small btn-primary">
+                        Выбрать все
+                    </button>
+                    <button type="button" onclick="deselectAllCheckboxes('docCheckbox')" class="btn-small btn-secondary">
+                        Снять выбор
+                    </button>
+                    <span class="selected-count" id="docsSelectedCount">Выбрано: 0</span>
+                </div>
+                <input type="text" id="searchDocsFilter" placeholder=" Поиск документа..."
+                       class="form-control search-input" oninput="filterCheckboxes('searchDocsFilter', 'docsCheckboxList')">
+                <div class="checkbox-list" id="docsCheckboxList">
+                    <div th:each="doc : ${documents}" class="checkbox-item"
+                         th:attr="data-name=${doc.title.toLowerCase()}">
+                        <label>
+                            <input type="checkbox" name="documentIds" th:value="${doc.id}" class="docCheckbox"
+                                   onchange="updateSelectedCount('docCheckbox', 'docsSelectedCount')">
+                            <span class="checkbox-label" th:text="${doc.title}">Название</span>
+                            <small class="doc-date" th:text="'(' + ${#temporals.format(doc.uploadedAt, 'dd.MM.yyyy')} + ')'">(01.01.2026)</small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3>Пользователи</h3>
+
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <label for="reportDepartmentFilter">Структурное подразделение (СП):</label>
+                        <select id="reportDepartmentFilter" class="form-control" onchange="filterUsersByDepartmentAndSubDepartment()">
+                            <option value="">Все СП</option>
+                            <option th:each="dept : ${departments}"
+                                    th:value="${dept}"
+                                    th:text="${dept}">Отдел</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="reportSubDepartmentFilter">Внутреннее СП (ВСП):</label>
+                        <select id="reportSubDepartmentFilter" class="form-control" onchange="filterUsersByDepartmentAndSubDepartment()">
+                            <option value="">Все ВСП</option>
+                            <option value="Отдел развития и эксплуатац произ систем">Отдел развития и эксплуатац произ систем</option>
+                            <option value="Служба ремонта средств автоматизации">Служба ремонта средств автоматизации</option>
+                            <option value="Отдел экспл ПО автом-ых систем упр ТП">Отдел экспл ПО автом-ых систем упр ТП</option>
+                            <option value="Служба метрологии">Служба метрологии</option>
+                            <option value="Дежурная служба промышленной автоматизац">Дежурная служба промышленной автоматизац</option>
+                            <option value="Служба эксплуатации">Служба эксплуатации</option>
+                            <option value="Отдел технич средств производ систем">Отдел технич средств производ систем</option>
+                            <option value="Служба роботиз производ комплексов">Служба роботиз производ комплексов</option>
+                            <option value="Участок монтажно-наладочных работ">Участок монтажно-наладочных работ</option>
+                            <option value="Отдел экспл ТС автом-ных систем упр ТП">Отдел экспл ТС автом-ных систем упр ТП</option>
+                            <option value="Отдел обеспечения производства">Отдел обеспечения производства</option>
+                            <option value="Не указано">Не указано</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="select-controls">
+                    <button type="button" onclick="selectAllCheckboxes('userCheckbox')" class="btn-small btn-primary">
+                        Выбрать всех
+                    </button>
+                    <button type="button" onclick="deselectAllCheckboxes('userCheckbox')" class="btn-small btn-secondary">
+                        Снять выбор
+                    </button>
+                    <span class="selected-count" id="usersSelectedCount">Выбрано: 0</span>
+                </div>
+                <input type="text" id="searchUsersFilter" placeholder="Поиск пользователя..."
+                       class="form-control search-input" oninput="filterCheckboxes('searchUsersFilter', 'usersCheckboxList')">
+                <div class="checkbox-list" id="usersCheckboxList">
+                    <div th:each="user : ${users}" class="checkbox-item"
+                         th:attr="data-name=${user.fullName.toLowerCase()},
+                                  data-department=${user.department != null ? user.department : ''},
+                                  data-sub-department=${user.subDepartment != null ? user.subDepartment : ''}">
+                        <label>
+                            <input type="checkbox" name="userIds" th:value="${user.id}" class="userCheckbox"
+                                   onchange="updateSelectedCount('userCheckbox', 'usersSelectedCount')">
+                            <span class="checkbox-label" th:text="${user.fullName}">ФИО</span>
+                            <small class="user-department" th:if="${user.department != null}"
+                                   th:text="'СП: ' + ${user.department}">[СП: Отдел]</small>
+                            <small class="user-sub-department" th:if="${user.subDepartment != null && user.subDepartment != ''}"
+                                   th:text="'ВСП: ' + ${user.subDepartment}" style="color: #666; margin-left: 5px;">[ВСП: Внутреннее]</small>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <label class="show-all-label">
+                    <input type="checkbox" name="showAll" th:checked="${showAll}" onchange="this.form.submit()">
+                    Показать все данные (включая других администраторов)
+                </label>
+                <div class="filter-buttons">
+                    <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                    <a href="/admin/reports" class="btn btn-secondary">Сбросить</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="report-card">
+        <div class="report-header">
+            <h2>Отчёт по документам</h2>
+            <a th:href="@{/admin/reports/export/documents(
+            showAll=${showAll},
+            fromDate=${fromDate},
+            toDate=${toDate},
+            documentIds=${selectedDocumentIds != null ? selectedDocumentIds : ''}
+        )}" class="btn btn-success btn-small">
+                Экспорт в Excel
+            </a>
+        </div>
+        <table class="compact-table">
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Всего назначений</th>
+                <th>Ознакомлен</th>
+                <th>Просрочено</th>
+                <th>Ожидает</th>
+                <th>% выполнения</th>
+                <th>Детали</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${documentReport}">
+                <td th:text="${row.documentTitle}">Документ</td>
+                <td th:text="${row.total}">0</td>
+                <td class="text-success" th:text="${row.acknowledged}">0</td>
+                <td class="text-danger" th:text="${row.overdue}">0</td>
+                <td class="text-warning" th:text="${row.pending}">0</td>
+                <td>
+                    <div class="progress-bar">
+                        <div class="progress-fill"
+                             th:style="'width: ' + ${row.percent} + '%'"
+                             th:classappend="${row.percent >= 80 ? 'success' : (row.percent >= 50 ? 'warning' : 'danger')}">
+                        </div>
+                    </div>
+                    <span th:text="${row.percent} + '%'">0%</span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/reports/document/' + ${row.documentId}}" class="btn-small">Подробнее</a>
+                </td>
+            </tr>
+            <tr th:if="${documentReport == null or documentReport.isEmpty()}">
+                <td colspan="7" class="text-muted">Нет данных</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="report-card">
+        <div class="report-header">
+            <h2>Отчёт по структурным подразделениям (СП)</h2>
+            <a th:href="@{/admin/reports/export/departments(
+                showAll=${showAll},
+                fromDate=${fromDate},
+                toDate=${toDate},
+                departments=${departments}
+            )}" class="btn btn-success btn-small">
+                Экспорт в Excel
+            </a>
+        </div>
+        <table class="compact-table">
+            <thead>
+            <tr>
+                <th>Структурное подразделение (СП)</th>
+                <th>Пользователей</th>
+                <th>Всего назначений</th>
+                <th>Ознакомлен</th>
+                <th>Просрочено</th>
+                <th>Ожидает</th>
+                <th>% выполнения</th>
+                <th>Детали</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${departmentReport}">
+                <td th:text="${row.department}">ЦАП</td>
+                <td th:text="${row.userCount}">0</td>
+                <td th:text="${row.total}">0</td>
+                <td class="text-success" th:text="${row.acknowledged}">0</td>
+                <td class="text-danger" th:text="${row.overdue}">0</td>
+                <td class="text-warning" th:text="${row.pending}">0</td>
+                <td>
+                    <div class="progress-bar">
+                        <div class="progress-fill"
+                             th:style="'width: ' + ${row.percent} + '%'"
+                             th:classappend="${row.percent >= 80 ? 'success' : (row.percent >= 50 ? 'warning' : 'danger')}">
+                        </div>
+                    </div>
+                    <span th:text="${row.percent} + '%'">0%</span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/reports/department'(deptName=${row.department})}" class="btn-small">Подробнее</a>
+                </td>
+            </tr>
+            <tr th:if="${departmentReport == null or departmentReport.isEmpty()}">
+                <td colspan="8" class="text-muted">Нет данных</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="report-card">
+        <div class="report-header">
+            <h2>Отчёт по внутренним структурным подразделениям (ВСП)</h2>
+            <a th:href="@{/admin/reports/export/subDepartments(
+                showAll=${showAll},
+                fromDate=${fromDate},
+                toDate=${toDate},
+                departments=${departments}
+            )}" class="btn btn-success btn-small">
+                Экспорт в Excel
+            </a>
+        </div>
+        <table class="compact-table">
+            <thead>
+            <tr>
+                <th>Внутреннее СП (ВСП)</th>
+                <th>СП</th>
+                <th>Пользователей</th>
+                <th>Всего назначений</th>
+                <th>Ознакомлен</th>
+                <th>Просрочено</th>
+                <th>Ожидает</th>
+                <th>% выполнения</th>
+                <th>Детали</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${subDepartmentReport}">
+                <td th:text="${row.subDepartment}">Служба ремонта средств автоматизации</td>
+                <td th:text="${row.department}">ЦАП</td>
+                <td th:text="${row.userCount}">0</td>
+                <td th:text="${row.total}">0</td>
+                <td class="text-success" th:text="${row.acknowledged}">0</td>
+                <td class="text-danger" th:text="${row.overdue}">0</td>
+                <td class="text-warning" th:text="${row.pending}">0</td>
+                <td>
+                    <div class="progress-bar">
+                        <div class="progress-fill"
+                             th:style="'width: ' + ${row.percent} + '%'"
+                             th:classappend="${row.percent >= 80 ? 'success' : (row.percent >= 50 ? 'warning' : 'danger')}">
+                        </div>
+                    </div>
+                    <span th:text="${row.percent} + '%'">0%</span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/reports/subDepartment'(subDeptName=${row.subDepartment})}" class="btn-small">Подробнее</a>
+                </td>
+            </tr>
+            <tr th:if="${subDepartmentReport == null or subDepartmentReport.isEmpty()}">
+                <td colspan="9" class="text-muted">Нет данных</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="report-card">
+        <div class="report-header">
+            <h2>Отчёт по пользователям</h2>
+            <<a th:href="@{/admin/reports/export/users(
+            showAll=${showAll},
+            fromDate=${fromDate},
+            toDate=${toDate},
+            userIds=${selectedUserIds != null ? selectedUserIds : ''},
+            departments=${selectedDepartments != null ? selectedDepartments : ''}
+        )}" class="btn btn-success btn-small">
+            Экспорт в Excel
+        </a>
+        </div>
+        <table class="compact-table">
+            <thead>
+            <tr>
+                <th>ФИО</th>
+                <th>Email</th>
+                <th>СП</th>
+                <th>ВСП</th>
+                <th>Всего назначений</th>
+                <th>Ознакомлен</th>
+                <th>Просрочено</th>
+                <th>Ожидает</th>
+                <th>% выполнения</th>
+                <th>Детали</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${userReport}">
+                <td th:text="${row.userName}">ФИО</td>
+                <td th:text="${row.userEmail}">email</td>
+                <td th:text="${row.department}">Отдел</td>
+                <td th:text="${row.subDepartment != null ? row.subDepartment : 'Не указано'}">ВСП</td>
+                <td th:text="${row.total}">0</td>
+                <td class="text-success" th:text="${row.acknowledged}">0</td>
+                <td class="text-danger" th:text="${row.overdue}">0</td>
+                <td class="text-warning" th:text="${row.pending}">0</td>
+                <td>
+                    <div class="progress-bar">
+                        <div class="progress-fill"
+                             th:style="'width: ' + ${row.percent} + '%'"
+                             th:classappend="${row.percent >= 80 ? 'success' : (row.percent >= 50 ? 'warning' : 'danger')}">
+                        </div>
+                    </div>
+                    <span th:text="${row.percent} + '%'">0%</span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/reports/user/' + ${row.userId}}" class="btn-small">Подробнее</a>
+                </td>
+            </tr>
+            <tr th:if="${userReport == null or userReport.isEmpty()}">
+                <td colspan="10" class="text-muted">Нет данных</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${task.title}">Просмотр поручения</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/admin-tasks.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/admin/dashboard">Главная</a>
+        <a href="/admin/users">Пользователи</a>
+        <a href="/admin/documents">Документы</a>
+        <a href="/admin/assignments">Назначения</a>
+        <a href="/admin/tasks">Поручения</a>
+        <a href="/admin/reports">Отчёты</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Администратор: ' + ${currentUser.fullName}">Администратор</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-actions">
+        <h1 th:text="${task.title}">Название поручения</h1>
+        <a href="/admin/tasks" class="btn btn-secondary">← Назад к списку</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <div class="task-details card">
+        <div class="task-meta">
+            <p><strong>Статус:</strong>
+                <span th:switch="${task.status.name()}" class="badge">
+                    <span th:case="'NEW'" class="badge-warning">Новое</span>
+                    <span th:case="'IN_PROGRESS'" class="badge-info">В работе</span>
+                    <span th:case="'COMPLETED'" class="badge-success">Выполнено</span>
+                    <span th:case="'CANCELED'" class="badge-secondary">Отменено</span>
+                    <span th:case="'REASSIGNED'" class="badge-secondary">Переадресовано</span>
+                </span>
+            </p>
+            <p><strong>От кого:</strong> <span th:text="${task.creator.fullName}">Иванов И.И.</span></p>
+            <p><strong>Кому:</strong> <span th:text="${task.assignee.fullName}">Петров П.П.</span></p>
+            <p><strong>Отдел:</strong> <span th:text="${task.assignee.department}">IT-отдел</span></p>
+            <p><strong>Создано:</strong> <span th:text="${#temporals.format(task.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026 10:00</span></p>
+            <p><strong>Срок:</strong>
+                <span th:if="${task.dueDate != null}" th:text="${#temporals.format(task.dueDate, 'dd.MM.yyyy HH:mm')}">05.01.2026 18:00</span>
+                <span th:if="${task.dueDate == null}">Не указан</span>
+            </p>
+            <p><strong>Приоритет:</strong>
+                <span th:switch="${task.priority}">
+                    <span th:case="'LOW'">Низкий</span>
+                    <span th:case="'MEDIUM'">Средний</span>
+                    <span th:case="'HIGH'">Высокий</span>
+                    <span th:case="'URGENT'">Срочный</span>
+                </span>
+            </p>
+            <p th:if="${task.completedAt != null}"><strong>Выполнено:</strong>
+                <span th:text="${#temporals.format(task.completedAt, 'dd.MM.yyyy HH:mm')}">06.01.2026 15:30</span>
+            </p>
+        </div>
+
+        <div class="task-description">
+            <h3>Описание</h3>
+            <p th:text="${task.description}" th:unless="${task.description == null}">Описание поручения</p>
+            <p th:if="${task.description == null}" class="text-muted">Описание отсутствует</p>
+        </div>
+
+        <div th:if="${task.fileName != null}" class="task-file">
+            <h3>Прикреплённый файл</h3>
+            <p>
+                <a th:href="@{'/api/admin/files/download/' + ${task.fileName}}"
+                   target="_blank" class="btn-small">
+                    Скачать файл
+                </a>
+            </p>
+        </div>
+
+        <div th:if="${task.completionComment != null}" class="task-comment">
+            <h3>Комментарий при выполнении</h3>
+            <p th:text="${task.completionComment}">Комментарий</p>
+        </div>
+
+        <div th:if="${task.status.name() == 'REASSIGNED'}" class="task-reassign-info alert alert-info">
+            <h3>Поручение переадресовано</h3>
+            <p><strong>Переадресовано пользователю ID:</strong> <span th:text="${task.reassignedToId}"></span></p>
+            <p><strong>Дата переадресации:</strong>
+                <span th:text="${#temporals.format(task.reassignedAt, 'dd.MM.yyyy HH:mm')}"></span>
+            </p>
+            <p th:if="${task.reassignComment != null}"><strong>Комментарий:</strong>
+                <span th:text="${task.reassignComment}"></span>
+            </p>
+            <p class="text-muted"><em>Дальнейшие действия с этим поручением недоступны</em></p>
+        </div>
+
+        <div class="task-actions">
+            <h3>Действия</h3>
+            <div class="action-buttons">
+                <form th:if="${task.status.name() == 'NEW'}"
+                      th:action="@{'/api/admin/tasks/' + ${task.id} + '/status'}"
+                      method="post" style="display: inline;"
+                      class="status-form">
+                    <input type="hidden" name="status" value="IN_PROGRESS">
+                    <button type="submit" class="btn btn-info">Взять в работу</button>
+                </form>
+
+                <form th:if="${task.status.name() == 'IN_PROGRESS'}"
+                      th:action="@{'/api/admin/tasks/' + ${task.id} + '/status'}"
+                      method="post" style="display: inline; margin-right: 10px;"
+                      class="status-form">
+                    <input type="hidden" name="status" value="COMPLETED">
+                    <button type="submit" class="btn btn-success">Завершить</button>
+                </form>
+
+                <a th:if="${task.status.name() == 'IN_PROGRESS'}"
+                   th:href="@{'/admin/tasks/' + ${task.id} + '/complete'}"
+                   class="btn btn-success">Выполнить с комментарием</a>
+
+                <a th:if="${task.parentTask == null and (task.status.name() == 'NEW' or task.status.name() == 'IN_PROGRESS')}"
+                   th:href="@{'/admin/tasks/create-subtask/' + ${task.id}}"
+                   class="btn btn-warning">Переадресовать (создать вложенное)</a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${not #lists.isEmpty(subTasks)}" class="subtasks card">
+        <h3>Вложенные поручения</h3>
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Название</th>
+                <th>Кому</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sub : ${subTasks}">
+                <td><a th:href="@{'/admin/tasks/view/' + ${sub.id}}" th:text="${sub.title}">Подзадача</a></td>
+                <td th:text="${sub.assignee.fullName}">Петров П.П.</td>
+                <td>
+                    <span th:switch="${sub.status.name()}" class="badge">
+                        <span th:case="'NEW'" class="badge-warning">Новое</span>
+                        <span th:case="'IN_PROGRESS'" class="badge-info">В работе</span>
+                        <span th:case="'COMPLETED'" class="badge-success">Выполнено</span>
+                        <span th:case="'REASSIGNED'" class="badge-secondary">Переадресовано</span>
+                        <span th:case="*" class="badge-secondary">Отменено</span>
+                    </span>
+                </td>
+                <td>
+                    <a th:href="@{'/admin/tasks/view/' + ${sub.id}}" class="btn-small">Просмотр</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

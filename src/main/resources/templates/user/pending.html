@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Документы на ознакомление</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/session.js" defer></script>
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/user/dashboard" th:if="${!passEntry}">Главная</a>
+        <a href="/user/pending" class="active">Документы</a>
+        <a href="/user/tasks" th:if="${!passEntry}">Поручения</a>
+        <a href="/user/history">История</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container-full">
+    <div class="document-section pending-section">
+        <div class="section-header-with-pagination">
+            <h2 class="section-title pending-title">
+                Документы на ознакомление
+                <div th:if="${not #lists.isEmpty(pendingAssignments)}" class="pagination-inline">
+                    <a th:if="${hasPrevious}"
+                       th:href="@{/user/pending(page=${currentPageNum - 1}, size=5)}"
+                       class="btn-touch btn-secondary btn-small-nav">Назад</a>
+                    <span th:if="${!hasPrevious}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Назад</span>
+
+                    <span class="page-info-inline">
+                    <strong th:text="${currentPageNum + 1}">1</strong>/<strong th:text="${totalPages}">1</strong>
+                </span>
+
+                    <a th:if="${hasNext}"
+                       th:href="@{/user/pending(page=${currentPageNum + 1}, size=5)}"
+                       class="btn-touch btn-primary btn-small-nav">Вперёд</a>
+                    <span th:if="${!hasNext}" class="btn-touch btn-disabled btn-small-nav" style="visibility: hidden;">Вперёд</span>
+                </div>
+                <span class="badge-count pending-badge" th:text="${totalDocuments}">0</span>
+            </h2>
+
+
+        </div>
+
+        <div th:if="${#lists.isEmpty(pendingAssignments)}" class="empty-message">
+            Нет документов на ознакомление
+        </div>
+
+        <table th:if="${not #lists.isEmpty(pendingAssignments)}" class="document-table">
+            <thead>
+            <tr>
+                <th>Документ</th>
+                <th>Назначен</th>
+                <th>Срок</th>
+                <th>Действие</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="assignment : ${pendingAssignments}">
+                <td th:text="${assignment.document.title}">Название</td>
+                <td th:text="${#temporals.format(assignment.assignedAt, 'dd.MM.yyyy')}">01.01.2026</td>
+                <td th:text="${assignment.dueDate != null ? #temporals.format(assignment.dueDate, 'dd.MM.yyyy') : '—'}">
+                    01.01.2026
+                </td>
+                <td>
+                    <a th:href="@{'/user/documents/view/' + ${assignment.id}}"
+                       class="btn-touch btn-primary">Ознакомиться</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

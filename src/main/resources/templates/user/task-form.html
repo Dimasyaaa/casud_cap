@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новое поручение</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+    <script src="/js/user-tasks.js" defer></script>
+    <script src="/js/session.js" defer></script>
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <img src="/images/KGMKlogo.png" alt="Логотип" class="nav-logo">
+        <a href="/user/dashboard" th:class="${currentPage == 'dashboard' ? 'active' : ''}">Главная</a>
+        <a href="/user/pending" th:class="${currentPage == 'pending' ? 'active' : ''}">Документы</a>
+        <a href="/user/tasks" th:class="${currentPage == 'tasks' ? 'active' : ''}">Поручения</a>
+        <a href="/user/history" th:class="${currentPage == 'history' ? 'active' : ''}">История</a>
+    </div>
+    <div class="nav-right">
+        <span class="user-info" th:text="'Пользователь: ' + ${currentUser.fullName}">Пользователь</span>
+        <form method="post" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-actions">
+        <h1 th:text="${parentTask != null ? 'Перепоручить задачу' : 'Новое поручение'}">Новое поручение</h1>
+        <a href="/user/tasks" class="btn btn-secondary">Назад</a>
+    </div>
+
+    <div id="successMessage" class="alert alert-success" style="display: none;"></div>
+    <div id="errorMessage" class="alert alert-error" style="display: none;"></div>
+
+    <form class="task-form card" id="taskForm" enctype="multipart/form-data">
+        <input type="hidden" name="parentTask.id" th:if="${parentTask != null}" th:value="${parentTask.id}">
+
+        <div th:if="${parentTask != null}" class="alert alert-info">
+            <p>Вы перепоручаете задачу: <strong th:text="${parentTask.title}"></strong></p>
+            <p class="text-muted"><em>После создания исходная задача будет заблокирована</em></p>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Название поручения:</label>
+            <input type="text" id="title" name="title" required class="form-control"
+                   placeholder="Введите название поручения"
+                   th:value="${parentTask != null ? parentTask.title : ''}">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Описание:</label>
+            <textarea id="description" name="description" rows="4" class="form-control"
+                      placeholder="Подробное описание задачи"
+                      th:text="${parentTask != null ? parentTask.description : ''}"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="assigneeId">Исполнитель:</label>
+            <select id="assigneeId" name="assigneeId" required class="form-control">
+                <option value="">-- Выберите исполнителя --</option>
+                <option th:each="user : ${users}"
+                        th:value="${user.id}"
+                        th:text="|${user.fullName} (${user.department})|">
+                </option>
+            </select>
+            <small class="text-muted">Только сотрудники вашего отдела</small>
+        </div>
+
+        <div class="form-group">
+            <label for="deadline">Срок выполнения:</label>
+            <input type="datetime-local" id="deadline" name="deadline" class="form-control"
+                   th:value="${parentTask != null and parentTask.dueDate != null ? #temporals.format(parentTask.dueDate, 'yyyy-MM-dd') + 'T' + #temporals.format(parentTask.dueDate, 'HH:mm') : ''}">
+        </div>
+
+        <div class="form-group">
+            <label for="file">Прикрепить файл (необязательно):</label>
+            <input type="file" id="file" name="file" class="form-control">
+            <small class="text-muted">Можно прикрепить любой документ к поручению</small>
+        </div>
+
+        <div class="form-group">
+            <label for="priority">Приоритет:</label>
+            <select id="priority" name="priority" class="form-control">
+                <option value="LOW" th:selected="${parentTask != null and parentTask.priority == 'LOW'}">Низкий</option>
+                <option value="MEDIUM" th:selected="${parentTask == null or parentTask.priority == 'MEDIUM'}">Средний</option>
+                <option value="HIGH" th:selected="${parentTask != null and parentTask.priority == 'HIGH'}">Высокий</option>
+                <option value="URGENT" th:selected="${parentTask != null and parentTask.priority == 'URGENT'}">Срочный</option>
+            </select>
+        </div>
+
+        <div class="alert alert-info">
+            <p>Поручение можно дать только сотруднику из вашего отдела.</p>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-primary">Создать поручение</button>
+            <a href="/user/tasks" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

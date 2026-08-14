@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Доступ запрещён</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="nav">
+    <div class="nav-left">
+        <a href="/">Главная</a>
+    </div>
+    <div class="nav-right">
+        <form method="post" action="/logout" style="display: inline;">
+            <button type="submit" class="logout-btn">Выход</button>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <h1>Ошибка 403 - Доступ запрещён</h1>
+    <p>У вас нет прав для доступа к этой странице.</p>
+    <a href="/dashboard" class="btn">Вернуться на главную</a>
+</div>
+</body>
+</html>

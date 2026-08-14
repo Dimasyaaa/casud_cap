@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Ошибка</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+</head>
+<body>
+<h1>Произошла ошибка</h1>
+<p th:text="${error}">Сообщение об ошибке</p>
+<a href="/web/documents" class="btn">Вернуться к документам</a>
+<footer>
+    Приложение по управлению документами ЦАП
+</footer>
+</body>
+</html>
